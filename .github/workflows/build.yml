@@ -13,6 +13,26 @@ jobs:
         with:
           gradle-version: 8.7
       - run: unzip -q applock.zip
+      - name: Use mirror
+        run: |
+          cat > applock/settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  maven("https://maven-central.storage-download.googleapis.com/maven2/")
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  maven("https://maven-central.storage-download.googleapis.com/maven2/")
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "AppLock"
+          include(":app")
+          EOF
       - run: gradle -p applock assembleDebug
       - uses: actions/upload-artifact@v4
         with:
